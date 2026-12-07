@@ -1,0 +1,4 @@
+__pycache__/
+*.db
+*.db-*
+site/_test.html

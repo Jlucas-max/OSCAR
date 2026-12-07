@@ -197,9 +197,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const split=n=>{const s=String(n||'Implante de Ouro'),m=s.match(/^(\S+)\s+(.+)$/);return m?[m[1],m[2]]:[s,'']};
 const TITLE=n=>{const[a,b]=split(n);return`<h1><span class="t1">${esc(a)}</span>${b?`<span class="t2 glow">${esc(b)}</span>`:''}</h1>`};
 const reduce=false; // pedido do dono: animação sempre ligada, mesmo com as animações do Windows desligadas
-/* banco (Supabase): troque pelos dados do seu projeto em Project Settings > API */
-const SB_URL='COLE_A_PROJECT_URL',SB_KEY='COLE_A_CHAVE_ANON_PUBLIC';
-const rpc=async(fn,args={})=>{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+/* backend: servidor.py no mesmo endereço do site (API no README) */
+const API='';
+const rpc=async(fn,args={})=>{const r=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});
  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j?.message||('http '+r.status));return j};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 let sess=null;const cred=()=>({p_nome:sess?.nome,p_senha:sess?.senha});
@@ -383,7 +383,7 @@ async function entrar(f){const msg=$('#msg'),nome=f.elements.nome.value.trim(),s
  msg.textContent='Entrando…';
  try{const r=await rpc('entrar',{p_nome:nome,p_senha:senha});sess={nome:r.nome,senha};owner=!!r.admin;mine=!!r.votou;try{localStorage.setItem('ido-sess',JSON.stringify(sess))}catch(e){}
   if(!owner&&!mine&&live())act('vote');else{view='home';render()}}
- catch(e){msg.textContent=/login_invalido/.test(e.message)?'Nome ou senha não conferem.':'Não deu pra entrar. Confira a internet e tente de novo.'}}
+ catch(e){msg.textContent=/login_invalido/.test(e.message)?'Nome ou senha não conferem.':/muitas_tentativas/.test(e.message)?'Muitas tentativas erradas. Espere uns minutos.':'Não deu pra entrar. Confira a internet e tente de novo.'}}
 
 function vote(){const c=VOTE[vi];setBeam(.72-vi*.02,.75);
  show(`<p class="kick">Categoria <b>${vi+1}</b> de ${VOTE.length}</p><h2 class="cat glow"><span class="metal">${esc(c.t)}</span></h2><p class="q">${esc(c.q)}</p><div class="picks">${G().map((g,i)=>i===me?'':`<button class="pick${ballot[c.id]===i?' on':''}" data-a="pick" data-v="${i}">${esc(g)}</button>`).join('')}</div><div class="row"><button class="ghost" data-a="back">Voltar</button>${Number.isInteger(ballot[c.id])?'<button class="ghost" data-a="fwd">Próxima</button>':''}</div><div class="bar-prog">${VOTE.map((_,i)=>`<i class="${i<=vi?'on':''}"></i>`).join('')}</div>`,'Votação')}
