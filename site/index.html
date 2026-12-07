@@ -105,14 +105,29 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .review b,.sum b{font:italic 600 20px "Bodoni Moda",Georgia,serif;color:var(--gold);text-align:end}
 .sum{max-width:600px;margin:0 auto;text-align:start;padding-block:6px}
 /* envelope */
-.sealed{position:relative;display:grid;place-items:center;gap:6px;width:min(340px,84vw);aspect-ratio:1.55;margin:4px auto 0;border-radius:22px;border:1px solid #e9c98a55;background:linear-gradient(150deg,rgba(40,32,20,.78),rgba(10,9,8,.84));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--ink);box-shadow:0 30px 80px -30px #000,inset 0 1px 0 #ffffff18;transition:transform .9s cubic-bezier(.6,0,.2,1),opacity .9s,filter .9s}
-.sealed .mono{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f6e2b4,#b98a3e 70%);box-shadow:0 0 30px #e9c98a66}
+.sealed{position:relative;display:block;width:min(360px,84vw);aspect-ratio:1.55;margin:18px auto 0;padding:0;border-radius:16px;border:1px solid #e9c98a55;background:linear-gradient(180deg,#0b0907,#050403);color:var(--ink);perspective:1100px;box-shadow:0 30px 80px -30px #000;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.sealed:hover{transform:translateY(-4px)}
+.sealed>*{position:absolute;pointer-events:none}
+.sealed .letter{left:8%;right:8%;top:10%;height:78%;z-index:1;border-radius:10px;display:grid;place-items:center;align-content:center;gap:6px;background:linear-gradient(160deg,#fff6dc,#e9c98a 45%,#b98a3e 75%,#f6dfa6);box-shadow:inset 0 0 0 1px #ffffff80,inset 0 0 0 7px #ffffff22,0 10px 30px -10px #000;color:#3a280e;opacity:0}
+.sealed .letter svg{width:26px;height:32px}.sealed .letter svg path{fill:#6b4b1c}
+.sealed .letter em{font:italic 600 21px "Bodoni Moda",Georgia,serif}
+.sealed .pocket{inset:0;z-index:2;border-radius:15px;background:linear-gradient(165deg,#2c2214,#130f0a 70%);clip-path:polygon(0 34%,50% 66%,100% 34%,100% 100%,0 100%);box-shadow:inset 0 1px 0 #e9c98a33}
+.sealed .pocket::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49.6%,#e9c98a40 50%,transparent 50.6%),linear-gradient(25deg,transparent 49.6%,#e9c98a40 50%,transparent 50.6%)}
+.sealed .flap{inset:0;z-index:3;border-radius:15px 15px 0 0;transform-origin:50% 0;background:linear-gradient(180deg,#3a2c18,#1d160d);clip-path:polygon(0 0,100% 0,50% 62%);filter:drop-shadow(0 6px 8px #000a)}
+.sealed .mono{z-index:4;left:50%;top:58%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f6e2b4,#b98a3e 70%);box-shadow:0 0 30px #e9c98a66,0 4px 10px #000a}
 .sealed .mono svg{width:24px;height:30px}
-.sealed span{font:italic 600 24px "Bodoni Moda",Georgia,serif}
-.sealed small{font-size:13px;color:var(--mute)}
-.sealed:hover{transform:translateY(-3px)}
-.sealed.go{transform:scale(1.25);opacity:0;filter:blur(14px)}
-.sealed.big{border-color:#e9c98a;box-shadow:0 0 60px -10px #e9c98a88,inset 0 1px 0 #ffffff30}
+.sealed .lbl{z-index:4;left:0;right:0;bottom:30px;font:italic 600 22px "Bodoni Moda",Georgia,serif;text-align:center}
+.sealed small{z-index:4;left:0;right:0;bottom:11px;font-size:12px;color:var(--mute);text-align:center}
+.sealed.big{border-color:#e9c98a;box-shadow:0 0 60px -10px #e9c98a88,0 30px 80px -30px #000}
+.sealed.go{animation:envGo 1.4s cubic-bezier(.3,0,.2,1) forwards;box-shadow:0 0 120px -10px #e9c98acc}
+.sealed.go .mono{animation:sealPop .4s cubic-bezier(.3,0,.2,1) forwards}
+.sealed.go .lbl,.sealed.go small{transition:opacity .25s;opacity:0}
+.sealed.go .flap{animation:flapOpen .6s .18s cubic-bezier(.5,0,.25,1) forwards}
+.sealed.go .letter{animation:letterUp .8s .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes envGo{0%{transform:scale(1)}18%{transform:scale(1.05)}60%{transform:scale(1) translateY(16px)}100%{transform:translateY(46px)}}
+@keyframes sealPop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1.9) rotate(40deg);opacity:0;filter:blur(6px)}}
+@keyframes flapOpen{0%{transform:rotateX(0);z-index:3}49%{z-index:3}50%{z-index:0}100%{transform:rotateX(180deg);z-index:0;filter:brightness(.6)}}
+@keyframes letterUp{0%{opacity:1;transform:translateY(0)}55%{opacity:1;transform:translateY(-78%)}100%{opacity:1;transform:translateY(-92%) scale(1.12);box-shadow:inset 0 0 0 1px #fff,0 0 70px 6px #f3d58aaa}}
 .goes{font:italic 500 clamp(22px,3vw,30px) "Bodoni Moda",Georgia,serif;color:var(--ink);margin:6px 0 6px;text-shadow:0 1px 14px #000}
 .goes em{color:var(--gold)}
 .win{font:italic 700 clamp(54px,10.5vw,124px)/1 "Bodoni Moda",Georgia,serif;margin:0 0 10px;padding-bottom:.08em}
@@ -208,12 +223,20 @@ const Sound=(()=>{let C=null,M,rev,NB,sfxB,moodB=null,scoreB=null,mood='off',nex
  const mf=m=>440*2**((m-69)/12);
  function bus(wet,vol=1){const g=C.createGain();g.gain.value=vol;g.connect(M);const s=C.createGain();s.gain.value=wet;g.connect(s);s.connect(rev);return g}
  function init(){if(C)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;C=new AC();
-  const comp=C.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(C.destination);
-  M=C.createGain();M.gain.value=muted?0:.85;M.connect(comp);
+  const comp=C.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=6;comp.ratio.value=14;comp.attack.value=.003;comp.release.value=.25;comp.connect(C.destination); // limitador: segura os picos da fanfarra
+  M=C.createGain();M.gain.value=muted?0:.7;M.connect(comp);
   const L=C.sampleRate*2.8|0,ir=C.createBuffer(2,L,C.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
   rev=C.createConvolver();rev.buffer=ir;const rg=C.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(M);
   NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  sfxB=bus(.25);setInterval(sched,150)}
+  sfxB=bus(.22,.8);setInterval(sched,150);setTimeout(()=>{APL=APL||applauseBuf(6)},800)}
+ /* aplauso gerado uma vez só, como faixa pronta: criar centenas de palmas na hora travava o som */
+ let APL=null;
+ function applauseBuf(dur){const sr=C.sampleRate,n=dur*sr|0,b=C.createBuffer(2,n,sr);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;
+   for(let i=0;i<n;i++){const x=i/n,env=Math.min(1,i/(sr*.5))*(x>.55?1-(x-.55)/.45:1);lp+=(Math.random()*2-1-lp)*.3;d[i]=lp*.1*env}
+   for(let k=0,K=dur*55|0;k<K;k++){const t0=Math.pow(Math.random(),1.25)*n|0,len=(.01+Math.random()*.02)*sr|0,amp=(.2+Math.random()*.35)*(1-t0/n);let a=0;
+    for(let j=0;j<len&&t0+j<n;j++){const w=Math.random()*2-1;a+=(w-a)*.45;d[t0+j]+=(w-a)*amp*Math.exp(-j/(len*.3))}}}
+  return b}
  /* instrumentos: d = destino, t = tempo absoluto */
  const G=(d,t,v,a,rel)=>{const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+rel);g.connect(d);return g};
  const osc=(type,f,t,end,d)=>{const o=C.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(d);o.start(t);o.stop(end);return o};
@@ -233,13 +256,13 @@ const Sound=(()=>{let C=null,M,rev,NB,sfxB,moodB=null,scoreB=null,mood='off',nex
   roll(d,t,dur,v=.5,timp=false){let x=t;for(let i=0;x<t+dur;i++){const p=(x-t)/dur;I.snare(d,x,v*(.15+.85*p*p)*(.85+Math.random()*.3));if(timp&&i%2===0)I.tom(d,x,58,v*(.25+.75*p));x+=.075-.035*p}},
   brass(d,t,ns,dur,v=.3){const g=G(d,t,v,.035,dur+.35),b=C.createBiquadFilter();b.type='lowpass';b.Q.value=1.2;b.connect(g);
    b.frequency.setValueAtTime(500,t);b.frequency.exponentialRampToValueAtTime(3400,t+.08);b.frequency.exponentialRampToValueAtTime(1300,t+dur+.3);
-   const k=1/Math.sqrt(ns.length);ns.forEach(n=>[-7,0,7].forEach(c=>{const h=C.createGain();h.gain.value=k*.33;h.connect(b);const o=osc('sawtooth',mf(n),t,t+dur+.45,h);o.detune.value=c}))},
+   const k=1/Math.sqrt(ns.length);ns.forEach(n=>[-6,6].forEach(c=>{const h=C.createGain();h.gain.value=k*.45;h.connect(b);const o=osc('sawtooth',mf(n),t,t+dur+.45,h);o.detune.value=c}))},
   pad(d,t,ns,dur,v=.08){const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.8,dur*.4));g.gain.setValueAtTime(v,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);g.connect(d);
    const b=flt('lowpass',1100,.5,g);ns.forEach(n=>[-9,9].forEach(c=>{osc('sawtooth',mf(n),t,t+dur+.05,b).detune.value=c}))},
   bass(d,t,n,dur,v=.4){const g=G(d,t,v,.006,dur);osc('sawtooth',mf(n),t,t+dur+.1,flt('lowpass',380,3,g));osc('sine',mf(n),t,t+dur+.1,g)},
   blip(d,t,n,v=.12,dur=.35){osc('triangle',mf(n),t,t+dur+.05,G(d,t,v,.004,dur))},
-  applause(d,t,dur,v=.5){const bed=flt('bandpass',1700,.6,(()=>{const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.35,t+.5);g.gain.setValueAtTime(v*.35,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur);g.connect(d);return g})());nz(t,dur,bed);
-   const N=dur*70|0;for(let i=0;i<N;i++){const x=t+Math.pow(Math.random(),1.4)*dur,fade=1-(x-t)/dur;nz(x,.06,flt('bandpass',900+Math.random()*1800,1.6,G(d,x,v*(.25+Math.random()*.5)*fade,.001,.02+Math.random()*.03)))}}
+  applause(d,t,dur,v=.5){APL=APL||applauseBuf(6);const g=C.createGain();g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+dur-.9);g.gain.linearRampToValueAtTime(0,t+dur);g.connect(d);
+   const src=C.createBufferSource();src.buffer=APL;src.connect(g);src.start(t,0,dur)}
  };
  /* acordes */
  const Dm=[50,57,62,65,69],Bb=[46,58,62,65,70],F=[41,57,60,65,69],Cc=[48,55,60,64,67],DM=[50,57,62,66,69,74];
@@ -278,11 +301,11 @@ const Sound=(()=>{let C=null,M,rev,NB,sfxB,moodB=null,scoreB=null,mood='off',nex
   swish(){I.whoosh(sfxB,C.currentTime,.45,.18)},
   tick(){const t=C.currentTime;I.blip(sfxB,t,88,.13,.12);I.blip(sfxB,t+.05,95,.09,.18)},
   open(dur,grand){const t=C.currentTime;I.roll(sfxB,t,dur,grand?.6:.5,grand);I.riser(sfxB,t,dur,grand?.3:.2)},
-  reveal(grand){const t=C.currentTime,v=grand?.42:.34;I.crash(sfxB,t,.6);I.boom(sfxB,t,grand?1:.7);I.kick(sfxB,t);
+  reveal(grand){const t=C.currentTime,v=grand?.34:.3;I.crash(sfxB,t,.6);I.boom(sfxB,t,grand?1:.7);I.kick(sfxB,t);
    I.brass(sfxB,t,[62,66,69],.22,v);I.brass(sfxB,t+.26,[62,66,69],.14,v);I.brass(sfxB,t+.44,[62,67,71],.3,v);
-   I.brass(sfxB,t+.8,grand?[50,57,62,66,69,74,78]:DM,grand?3:1.8,v+.05);I.kick(sfxB,t+.8);I.crash(sfxB,t+.8,.4);
-   if(grand){I.boom(sfxB,t+.8,.8);I.roll(sfxB,t+.8,1.4,.3,true);I.crash(sfxB,t+2.2,.4)}
-   I.applause(sfxB,t+.3,grand?6:3.2,grand?.55:.42)}
+   I.brass(sfxB,t+.8,grand?[50,57,62,66,69,74]:DM,grand?3:1.8,v+.04);I.kick(sfxB,t+.8);I.crash(sfxB,t+.8,.4);
+   if(grand){I.boom(sfxB,t+.8,.6);I.crash(sfxB,t+2.2,.35)}
+   I.applause(sfxB,t+.3,grand?6:3.2,grand?.5:.4)}
  };
  return{
   unlock(){init();if(!C)return;if(C.state!=='running')C.resume().catch(()=>{});if(!moodB&&mood!=='off'){const m=mood;mood='off';setMood(m)}},
@@ -408,15 +431,15 @@ function cer(){
  if(ci>=CATS.length){setBeam(.7,1.2);return show(`<p class="kick">Fim da noite</p><h2 class="chrome glow">Obrigado, <em class="metal">Prospecta.</em></h2><div class="panel sum">${CATS.map(c=>{const r=winners(c);return`<div><span>${esc(c.t)}</span><b>${esc(r.w.length?names(r.w):'—')}</b></div>`}).join('')}</div><div class="row"><button class="ghost" data-a="prev">Voltar</button><button class="ghost" data-a="home">Início</button></div>`,'Cerimônia')}
  const c=CATS[ci],r=winners(c),nm=r.w.length?names(r.w):'',grand=c.id==='ano';
  const head=`<p class="kick">${grand?'O grande prêmio da noite':`Categoria <b>${ci+1}</b> de ${CATS.length}${c.k==='d'?' · decidida pelos números':''}`}</p><h2 class="cat glow"><span class="metal">${esc(c.t)}</span></h2>`;
- if(!opened){setBeam(grand?.85:.7,grand?.35:.6);return show(`${head}<p class="q">${esc(c.q)}</p><button class="sealed${grand?' big':''}" data-a="env" aria-label="Abrir o envelope"><span class="mono">${TOOTH}</span><span>${grand?'Abrir o último envelope':'Abrir envelope'}</span><small>clique ou aperte espaço</small></button>`,'Cerimônia')}
+ if(!opened){setBeam(grand?.85:.7,grand?.35:.6);return show(`${head}<p class="q">${esc(c.q)}</p><button class="sealed${grand?' big':''}" data-a="env" aria-label="Abrir o envelope"><span class="letter">${TOOTH}<em>Implante de Ouro</em></span><span class="pocket"></span><span class="flap"></span><span class="mono">${TOOTH}</span><span class="lbl">${grand?'Abrir o último envelope':'Abrir envelope'}</span><small>clique ou aperte espaço</small></button>`,'Cerimônia')}
  setBeam(grand?.85:.66,grand?.6:1.3);
  show(`${head}${nm?`<p class="goes">E o <em>Implante de Ouro</em> vai para…${r.w.length>1?' empate!':''}</p><p class="win glow" aria-label="${esc(nm)}">${letters(nm)}</p>`:'<p class="win glow"><i>Envelope vazio</i></p>'}<p class="sub">${esc(r.sub)}</p>${r.rows.length?`<div class="panel bars">${r.rows.map(x=>`<div class="bar${r.w.includes(x.i)?' top':''}"><span class="nm">${esc(G()[x.i])}</span><span class="tr"><i style="--w:${x.w.toFixed(1)}%"></i></span><span class="val">${esc(x.l)}</span></div>`).join('')}</div>`:''}<div class="row"><button class="ghost" data-a="prev">Voltar</button><button class="btn" data-a="next">${ci===CATS.length-1?'Encerrar a noite':'Próxima categoria'}</button></div>`,'Cerimônia')}
 
 function openEnv(){if(opened||busy)return;const e=$('.sealed');if(!e)return;busy=true;
- const grand=CATS[ci]?.id==='ano',D=grand?3.4:1.7; // rufar de tambor antes de abrir
+ const grand=CATS[ci]?.id==='ano',D=grand?3.6:2.1; // rufar de tambor antes de abrir
  e.classList.add('shake');e.classList.toggle('hard',grand);setBeam(.12,1.9);Sound.mood('off');Sound.sfx('open',D,grand);
- setTimeout(()=>{e.classList.remove('shake');e.classList.add('go');setBeam(0,2.6)},(D-.85)*1000);
- setTimeout(()=>{busy=false;opened=true;render();confetti();Sound.sfx('reveal',grand);if(grand){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(confetti,900);setTimeout(confetti,1900)}},D*1000)}
+ setTimeout(()=>{e.classList.remove('shake');e.classList.add('go');setBeam(0,2.6)},(D-1.4)*1000);
+ setTimeout(()=>{busy=false;opened=true;render();Sound.mood('off');setTimeout(()=>{if(opened)Sound.mood(moodNow())},grand?6500:3800);confetti();Sound.sfx('reveal',grand);if(grand){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(confetti,900);setTimeout(confetti,1900)}},D*1000)}
 
 function confetti(){const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
  const cols=['#e9c98a','#fff3d6','#b98a3e','#f7f4ee'];
