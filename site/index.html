@@ -170,7 +170,7 @@ const CATS=[
  {id:'ano',k:'v',t:'Gestor do ano',q:'O grande prêmio da noite. Todos os votos levaram até aqui.'}
 ];
 /* padrão da premiação: a ordem dos gestores é a ordem dos cartões na abertura; dados da planilha do ano */
-const PADRAO={gestores:['Leonardo','Igor','Rafael','Jota','Luiz','Arthur'],data:{
+const PADRAO={at:Date.parse('2026-12-11T17:30:00-03:00'),gestores:['Leonardo','Igor','Rafael','Jota','Luiz','Arthur'],data:{
  verba:[12.78,17.60,16.13,17.98,28.84,22.00],
  cpl:[13.05,11.94,13.78,16.23,44.17,11.10],
  leads:[84534,61535,54981,69946,11567,27282],
@@ -374,7 +374,7 @@ function confirm(){setBeam(.5,.7);show(`<h2 class="chrome">Começar <em class="m
 function admin(){const g=G().length?G():PADRAO.gestores,d=cfg?.data||PADRAO.data;setBeam(.8,.45);
  show(`<h2 class="chrome">Ajustes</h2><form id="f" class="panel" novalidate>
  <label>Nome do evento<input name="name" value="${esc(cfg?.name||'Implante de Ouro')}" autocomplete="off"></label>
- <label>Dia e hora da revelação<input name="at" type="datetime-local" value="${toLocalInput(cfg?.at)}"></label>
+ <label>Dia e hora da revelação<input name="at" type="datetime-local" value="${toLocalInput(cfg?.at??PADRAO.at)}"></label>
  <fieldset><legend>Os 6 gestores</legend><div class="g6">${[0,1,2,3,4,5].map(i=>`<input name="g${i}" aria-label="Gestor ${i+1}" placeholder="Gestor ${i+1}" value="${esc(g[i]||'')}" autocomplete="off">`).join('')}</div></fieldset>
  <fieldset><legend>Categorias por dado</legend><p class="note" style="margin:0 0 10px">Um número por gestor. Deixe vazio quem não entra na disputa.</p><div class="scroll"><table><thead><tr><th>Gestor</th>${DATA.map(c=>`<th>${esc(c.t)}<small>${esc(c.h)}</small></th>`).join('')}</tr></thead><tbody>${[0,1,2,3,4,5].map(i=>`<tr><td>${esc(g[i]||'Gestor '+(i+1))}</td>${DATA.map(c=>`<td><input name="${c.id}${i}" inputmode="decimal" aria-label="${esc(c.t)}, gestor ${i+1}" value="${Number.isFinite(d[c.id]?.[i])?String(d[c.id][i]).replace('.',','):''}"></td>`).join('')}</tr>`).join('')}</tbody></table></div></fieldset>
  <div class="row"><button type="button" class="ghost" data-a="home">Cancelar</button><button class="btn">Salvar</button></div><p id="msg" role="status"></p></form>
