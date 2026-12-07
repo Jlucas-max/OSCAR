@@ -363,7 +363,7 @@ function render(){const c=view==='cer'&&ci>=0&&ci<CATS.length?CATS[ci]:null;
 
 function home(){setBeam(.28,1);
  const acc=sess?`<span class="note">Entrou como <b>${esc(sess.nome)}</b></span><button class="ghost" data-a="sair">Sair</button>`:'<button class="ghost" data-a="login">Entrar</button>';
- if(!cfg)return show(TITLE()+(owner?`<p class="q">Antes de abrir a votação, coloque o nome dos gestores e a data da revelação.</p><button class="btn" data-a="admin">Configurar a premiação</button>`:`<p class="q">A premiação ainda está sendo preparada. Volte daqui a pouco.</p>`)+`<div class="own">${acc}</div>`);
+ if(!cfg)return show(TITLE()+(owner?`<p class="q">Antes de abrir a votação, confira os gestores e os números em Ajustes e clique em Salvar.</p><button class="btn" data-a="admin">Configurar a premiação</button>`:`<p class="q">A premiação ainda está sendo preparada. Volte daqui a pouco.</p>`)+`<div class="own">${acc}</div>`);
  let body;
  if(res)body=`<p class="q">Os envelopes já foram abertos.</p><button class="btn" data-a="cer">Assistir à cerimônia</button>`;
  else if(live())body=`<div class="count" id="cd" role="timer" aria-label="Tempo até a revelação">${['dias','horas','min','seg'].map(l=>`<div><b>00</b><span>${l}</span></div>`).join('')}</div>${mine?'<p class="q">Seu voto já está guardado. Agora é esperar a cerimônia.</p>':owner?'':`<button class="btn" data-a="vote">Votar agora</button><p class="note">${VOTE.length} categorias, um voto em cada. Cada pessoa vota uma vez só, e ninguém vê os votos antes da cerimônia.</p>`}`;

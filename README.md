@@ -2,18 +2,45 @@
 
 Premiação interna estilo Oscar dos gestores de tráfego da Prospecta Odonto: votação, contagem regressiva, abertura 3D com trilha sonora e cerimônia com envelopes.
 
-## Pastas
+## Arquivos
 
-- `site/`: versão para hospedar fora do Claude (VPS). Login por primeiro nome + senha, cada pessoa vota uma vez, conta `admin` separada para configurar e abrir a cerimônia.
-  - A página chama o banco em `POST /rest/v1/rpc/<função>` (constantes `SB_URL` e `SB_KEY` no topo do script principal).
-  - `implante.glb` é o troféu 3D e precisa ficar ao lado do `index.html`.
-- `supabase.sql`: banco no formato Supabase com todas as funções que a página usa (`estado_publico`, `entrar`, `votar`, `admin_config`, `admin_publicar`, `admin_reabrir`, `admin_votos`). Serve de referência das regras caso o banco seja outro.
-- `claude-artifact/`: versão publicada como artifact do Claude (usa a conta Claude para login; só abre para quem tem conta).
+- `site/index.html`: o site inteiro (uma página só). `site/implante.glb` é o troféu 3D e fica ao lado.
+- `servidor.py`: backend do login e dos votos. Só biblioteca padrão do Python 3.8+, banco SQLite num arquivo. Entrega a pasta `site/` e a API no mesmo endereço.
+- `teste_servidor.py`: confere todas as regras (`python3 teste_servidor.py`).
+- `claude-artifact/`: versão antiga publicada como artifact do Claude.
 
-## Status
+## Rodar
 
-Falta o servidor do banco na VPS (Ubuntu). Até lá, `site/index.html` abre mas mostra "Não deu pra carregar a premiação".
+```
+ADMIN_SENHA='senha-do-admin' python3 servidor.py --porta 8080 --dados /caminho/votos.db
+```
 
-## Votantes
+- Escuta em `127.0.0.1` (use `--host 0.0.0.0` só se não houver proxy na frente). Ponha o nginx/caddy com HTTPS apontando pra essa porta.
+- `ADMIN_SENHA` é gravada (como hash) a cada início. Sem ela, a conta `admin` não entra.
+- Guarde o arquivo `--dados` fora da pasta `site/`: é onde ficam os votos. Atualizar o site (`git pull`) não mexe nele.
+- Primeira vez: entrar como `admin` → Ajustes → Salvar (gestores, ordem dos cartões e números já vêm preenchidos).
 
-Igor, Jota, Arthur, Rafael, Leonardo, João, Luiz, Jhonatan, CasaGrandi, Matheus J, Samanta, Joice, Letícia, Beatriz. Senha inicial de todos: `12345678`.
+## Regras
+
+- Login: primeiro nome (maiúscula, acento e espaços extras não importam) + senha. Votantes: Igor, Jota, Arthur, Rafael, Leonardo, João, Luiz, Jhonatan, CasaGrandi, Matheus J, Samanta, Joice, Letícia, Beatriz. Senha de todos: `12345678`.
+- Cada pessoa vota uma vez; não dá pra mudar depois.
+- Gestor que também é votante não vota em si mesmo (o servidor descarta).
+- Votação fecha na sexta, 11/12 às 17:30 (Brasília), ou quando o admin começa a cerimônia.
+- Os votos só aparecem na cerimônia; a contagem é feita no servidor.
+- 20 senhas erradas para o mesmo nome em 10 minutos bloqueiam aquele nome por um tempo.
+
+## API
+
+`POST /rest/v1/rpc/<função>` com corpo JSON. Erro volta com status 4xx e `{"message": "<código>"}`.
+
+| Função | Corpo | Resposta |
+|---|---|---|
+| `estado_publico` | `{}` | `{config, resultado}` |
+| `entrar` | `{p_nome, p_senha}` | `{nome, admin, votou}` |
+| `votar` | `{p_nome, p_senha, p_b: {categoria: índice}}` | `{ok}` · erros `ja_votou`, `votacao_fechada`, `admin_nao_vota` |
+| `admin_config` | `{p_nome, p_senha, p_config}` | `{ok}` |
+| `admin_publicar` | `{p_nome, p_senha}` | `{t: {categoria: [votos por gestor]}, n, at}` |
+| `admin_reabrir` | `{p_nome, p_senha, p_apagar}` | `{ok}` (`p_apagar: true` zera os votos) |
+| `admin_votos` | `{p_nome, p_senha}` | `{votaram: [...], faltam: [...]}` |
+
+Erros de login: `login_invalido` (401), `so_admin` (403), `muitas_tentativas` (429).
