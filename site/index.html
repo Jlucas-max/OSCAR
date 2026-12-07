@@ -169,6 +169,12 @@ const CATS=[
  {id:'estrategista',k:'v',t:'Gestor mais estrategista',q:'Qual gestor mais surpreendeu você pela forma de pensar e resolver problemas durante o ano?'},
  {id:'ano',k:'v',t:'Gestor do ano',q:'O grande prêmio da noite. Todos os votos levaram até aqui.'}
 ];
+/* padrão da premiação: a ordem dos gestores é a ordem dos cartões na abertura; dados da planilha do ano */
+const PADRAO={gestores:['Leonardo','Igor','Rafael','Jota','Luiz','Arthur'],data:{
+ verba:[12.78,17.60,16.13,17.98,28.84,22.00],
+ cpl:[13.05,11.94,13.78,16.23,44.17,11.10],
+ leads:[84534,61535,54981,69946,11567,27282],
+ evol:[-57.55,-51.29,-28.71,-129.74,-123.66,-74.61]}};
 const VOTE=CATS.filter(c=>c.k==='v'),DATA=CATS.filter(c=>c.k==='d');
 const TOOTH=`<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M20 22C20 6 40 3 50 13C60 3 80 6 80 22C82 42 76 56 72 76C70 96 66 112 60 112C54 112 54 86 50 86C46 86 46 112 40 112C34 112 30 96 28 76C24 56 18 42 20 22Z" fill="#2a1d0c"/></svg>`;
 const $=s=>document.querySelector(s),stage=$('#stage'),crumb=$('#crumb'),viewEl=$('#view');
@@ -365,7 +371,7 @@ function thanks(){setBeam(.45,1.3);show(`<h2 class="chrome glow">Voto <em class=
 
 function confirm(){setBeam(.5,.7);show(`<h2 class="chrome">Começar <em class="metal">agora?</em></h2><p class="q">A data marcada ainda não chegou. Começar a cerimônia fecha a votação e libera os resultados pra todo mundo.</p><div class="row"><button class="ghost" data-a="home">Cancelar</button><button class="btn" data-a="go">Abrir os envelopes</button></div><p id="msg" role="status"></p>`)}
 
-function admin(){const g=G(),d=cfg?.data||{};setBeam(.8,.45);
+function admin(){const g=G().length?G():PADRAO.gestores,d=cfg?.data||PADRAO.data;setBeam(.8,.45);
  show(`<h2 class="chrome">Ajustes</h2><form id="f" class="panel" novalidate>
  <label>Nome do evento<input name="name" value="${esc(cfg?.name||'Implante de Ouro')}" autocomplete="off"></label>
  <label>Dia e hora da revelação<input name="at" type="datetime-local" value="${toLocalInput(cfg?.at)}"></label>
@@ -390,8 +396,10 @@ function winners(c){const n=G().length;
   return{w:max?rows.filter(r=>r.v===max).map(r=>r.i):[],rows:rows.map(r=>({i:r.i,w:r.v/max*100,l:r.v+(r.v===1?' voto':' votos')})),sub:max?`${max} de ${res.n} votos`:'Ninguém votou nessa'}}
  const a=(cfg?.data?.[c.id]||[]).slice(0,n).map((v,i)=>({i,v})).filter(r=>Number.isFinite(r.v));
  if(!a.length)return{w:[],rows:[],sub:'Sem dados nessa categoria'};
- a.sort((x,y)=>c.low?x.v-y.v:y.v-x.v);const best=a[0].v,max=Math.max(...a.map(r=>Math.abs(r.v)))||1;
- return{w:a.filter(r=>r.v===best).map(r=>r.i),rows:a.map(r=>({i:r.i,w:c.low?(r.v>0?best/r.v*100:100):Math.abs(r.v)/max*100,l:fmtVal(c,r.v)})),sub:fmtVal(c,best)}}
+ a.sort((x,y)=>c.low?x.v-y.v:y.v-x.v);const best=a[0].v,worst=a[a.length-1].v,neg=a.some(r=>r.v<0),max=Math.max(...a.map(r=>Math.abs(r.v)))||1;
+ // com valores negativos a barra vai do pior (15%) ao melhor (100%); senão é proporcional
+ const w=v=>neg?(best===worst?100:15+85*(v-worst)/(best-worst)):c.low?(v>0?best/v*100:100):Math.abs(v)/max*100;
+ return{w:a.filter(r=>r.v===best).map(r=>r.i),rows:a.map(r=>({i:r.i,w:w(r.v),l:fmtVal(c,r.v)})),sub:fmtVal(c,best)}}
 const names=w=>w.map(i=>G()[i]??'?').join(' e ');
 
 function cer(){
