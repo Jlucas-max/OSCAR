@@ -38,7 +38,7 @@ body.intro #skip{display:inline-flex;align-items:center}
 @keyframes flash{0%{opacity:0}12%{opacity:.9}100%{opacity:0}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 12px;font-size:14px;color:var(--mute)}
 .brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;letter-spacing:-.01em;background:none;border:0;padding:8px 0;min-height:44px;font-size:14px}.brand:hover{color:var(--gold)}
-.brand svg{width:16px;height:20px}
+.brand img{width:auto;height:28px}
 .login{max-width:440px;margin:0 auto;text-align:start}
 #gate{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 38%,#1c150b,#050505 68%);transition:opacity .6s}
 #gate.out{opacity:0;pointer-events:none}
@@ -163,7 +163,7 @@ td input{margin:0;min-height:42px;text-align:end}
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="three" aria-hidden="true"></canvas>
 <div id="vig"></div>
-<main id="stage"><header class="top"><button class="brand" data-a="home" aria-label="Voltar ao início"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M20 22C20 6 40 3 50 13C60 3 80 6 80 22C82 42 76 56 72 76C70 96 66 112 60 112C54 112 54 86 50 86C46 86 46 112 40 112C34 112 30 96 28 76C24 56 18 42 20 22Z" fill="none" stroke="#e9c98a" stroke-width="8"/></svg>Prospecta Odonto</button><div class="hr"><span id="crumb"></span><button class="snd" data-a="snd" type="button" aria-label="Desligar som"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div></header>
+<main id="stage"><header class="top"><button class="brand" data-a="home" aria-label="Voltar ao início"><img src="logo.png" alt="" width="12" height="28">Prospecta Odonto</button><div class="hr"><span id="crumb"></span><button class="snd" data-a="snd" type="button" aria-label="Desligar som"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div></header>
 <div id="view"><div class="scene"><h1><span class="t1">Implante</span><span class="t2 glow">de Ouro</span></h1><p class="q">Acendendo os holofotes…</p></div></div></main>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="cap" aria-live="polite"></div>
