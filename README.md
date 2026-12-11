@@ -22,7 +22,7 @@ ADMIN_SENHA='senha-do-admin' python3 servidor.py --porta 8080 --dados /caminho/v
 
 ## Regras
 
-- Login: primeiro nome (maiúscula, acento e espaços extras não importam) + senha. Votantes: Igor, Jota, Arthur, Rafael, Leonardo, João, Luiz, Jhonatan, CasaGrandi, Matheus J, Samanta, Joice, Letícia, Beatriz. Senha de todos: `12345678`.
+- Login: primeiro nome (maiúscula, acento e espaços extras não importam) + senha. Votantes: Igor, Jota, Arthur, Rafael, Leonardo, João, Luiz, Jhonatan, CasaGrandi, Matheus J, Samanta, Joice, Letícia, Beatriz, Jéssica. Senha de todos: `12345678`.
 - Cada pessoa vota uma vez; não dá pra mudar depois.
 - Gestor que também é votante não vota em si mesmo (o servidor descarta).
 - Votação fecha na sexta, 11/12 às 17:30 (Brasília), ou quando o admin começa a cerimônia.

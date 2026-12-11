@@ -27,7 +27,7 @@ assert rpc('votar', p_nome='Jota', p_senha='12345678', p_b={'ano': 2})[1]['messa
 assert rpc('votar', p_nome='Letícia', p_senha='12345678', p_b={'ano': 3, 'firme': 1})[0] == 200
 assert rpc('votar', **ADM, p_b={'ano': 1})[1]['message'] == 'admin_nao_vota'
 assert rpc('entrar', p_nome='jota', p_senha='12345678')[1]['votou'] is True
-v = rpc('admin_votos', **ADM)[1]; assert v['votaram'] == ['Jota', 'Letícia'] and len(v['faltam']) == 12, v
+v = rpc('admin_votos', **ADM)[1]; assert v['votaram'] == ['Jota', 'Letícia'] and len(v['faltam']) == 13, v
 res = rpc('admin_publicar', **ADM)[1]
 assert res['n'] == 2 and res['t'] == {'firme': [0, 2, 0, 0, 0, 0], 'ano': [0, 0, 0, 1, 0, 0]}, res
 assert rpc('votar', p_nome='Igor', p_senha='12345678', p_b={'ano': 0})[1]['message'] == 'votacao_fechada'  # já publicado

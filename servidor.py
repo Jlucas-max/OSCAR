@@ -13,7 +13,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ELEITORES = ['Igor', 'Jota', 'Arthur', 'Rafael', 'Leonardo', 'João', 'Luiz', 'Jhonatan',
-             'CasaGrandi', 'Matheus J', 'Samanta', 'Joice', 'Letícia', 'Beatriz']
+             'CasaGrandi', 'Matheus J', 'Samanta', 'Joice', 'Letícia', 'Beatriz', 'Jéssica']
 SENHA_PADRAO = '12345678'
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
 
