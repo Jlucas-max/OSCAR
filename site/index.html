@@ -47,6 +47,10 @@ body.intro #skip{display:inline-flex;align-items:center}
 #gate.out{opacity:0;pointer-events:none}
 .hr{display:flex;align-items:center;gap:14px}
 .snd{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.05);border:1px solid var(--edge);color:var(--gold);transition:background .25s,border-color .25s}
+input.vol{-webkit-appearance:none;appearance:none;width:96px;height:4px;padding:0;margin:0;border:0;min-height:0;box-shadow:none;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--p,100%),rgba(255,255,255,.15) 0);cursor:pointer}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#f3d58a;border:0;box-shadow:0 0 8px rgba(233,201,138,.6)}
+.vol::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#f3d58a;border:0}
+@media (max-width:520px){.vol{width:64px}}
 .snd:hover{background:rgba(233,201,138,.12);border-color:#e9c98a66}
 .snd svg{width:20px;height:20px}.snd.off .w,.snd:not(.off) .x{display:none}
 .sealed.shake{animation:shk .16s linear infinite;box-shadow:0 0 90px -8px #e9c98acc,inset 0 1px 0 #ffffff30;border-color:#e9c98a}
@@ -176,7 +180,7 @@ td input{margin:0;min-height:42px;text-align:end}
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="three" aria-hidden="true"></canvas>
 <div id="vig"></div>
-<main id="stage"><header class="top"><button class="brand" data-a="home" aria-label="Voltar ao início"><img src="logo.png" alt="" width="12" height="28">Prospecta Odonto</button><div class="hr"><span id="crumb"></span><button class="snd" data-a="snd" type="button" aria-label="Desligar som"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div></header>
+<main id="stage"><header class="top"><button class="brand" data-a="home" aria-label="Voltar ao início"><img src="logo.png" alt="" width="12" height="28">Prospecta Odonto</button><div class="hr"><span id="crumb"></span><input class="vol" type="range" min="0" max="1" step="0.05" aria-label="Volume"><button class="snd" data-a="snd" type="button" aria-label="Desligar som"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div></header>
 <div id="view"><div class="scene"><h1><span class="t1">Implante</span><span class="t2 glow">de Ouro</span></h1><p class="q">Acendendo os holofotes…</p></div></div></main>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="cap" aria-live="polite"></div>
@@ -234,11 +238,13 @@ const letters=(s,k=0)=>s.split(' ').map(w=>`<span class="wd">${[...w].map(ch=>`<
 /* som: tudo sintetizado com Web Audio (o site não pode baixar áudio de fora) */
 const Sound=(()=>{let C=null,M,rev,NB,sfxB,moodB=null,scoreB=null,mood='off',nextBar=0,bar=0,muted=false;
  try{muted=localStorage.getItem('ido-mute')==='1'}catch(e){}
+ let vol=1;try{const v=parseFloat(localStorage.getItem('ido-vol'));if(v>=0&&v<=1)vol=v}catch(e){}
+ const lvl=()=>muted?0:.7*vol*vol; // curva quadrática: o slider soa mais natural
  const mf=m=>440*2**((m-69)/12);
  function bus(wet,vol=1){const g=C.createGain();g.gain.value=vol;g.connect(M);const s=C.createGain();s.gain.value=wet;g.connect(s);s.connect(rev);return g}
  function init(){if(C)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;C=new AC();
   const comp=C.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=6;comp.ratio.value=14;comp.attack.value=.003;comp.release.value=.25;comp.connect(C.destination); // limitador: segura os picos da fanfarra
-  M=C.createGain();M.gain.value=muted?0:.7;M.connect(comp);
+  M=C.createGain();M.gain.value=lvl();M.connect(comp);
   const L=C.sampleRate*2.8|0,ir=C.createBuffer(2,L,C.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
   rev=C.createConvolver();rev.buffer=ir;const rg=C.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(M);
   NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -324,10 +330,12 @@ const Sound=(()=>{let C=null,M,rev,NB,sfxB,moodB=null,scoreB=null,mood='off',nex
  return{
   unlock(){init();if(!C)return;if(C.state!=='running')C.resume().catch(()=>{});if(!moodB&&mood!=='off'){const m=mood;mood='off';setMood(m)}},
   ready:()=>!!C&&C.state==='running',muted:()=>muted,
-  setMuted(v){muted=!!v;try{localStorage.setItem('ido-mute',muted?'1':'0')}catch(e){}if(C){M.gain.cancelScheduledValues(C.currentTime);M.gain.setTargetAtTime(muted?0:.85,C.currentTime,.08)}},
+  setMuted(v){muted=!!v;try{localStorage.setItem('ido-mute',muted?'1':'0')}catch(e){}if(C){M.gain.cancelScheduledValues(C.currentTime);M.gain.setTargetAtTime(lvl(),C.currentTime,.08)}},
+  vol:()=>vol,setVol(v){vol=Math.min(1,Math.max(0,+v||0));try{localStorage.setItem('ido-vol',vol)}catch(e){}if(C){M.gain.cancelScheduledValues(C.currentTime);M.gain.setTargetAtTime(lvl(),C.currentTime,.05)}},
   sfx(k,...a){if(C&&!muted&&C.state==='running')FX[k]?.(...a)},
   mood:setMood,introScore,stopScore}})();
 const moodNow=()=>introOn?'off':view==='cer'?(ci>=0&&ci<CATS.length&&!opened?'tension':'win'):'home';
+{const v=$('.vol');if(v){const pv=()=>v.style.setProperty('--p',v.value*100+'%');v.value=Sound.vol();pv();v.addEventListener('input',()=>{pv();Sound.unlock();Sound.setVol(v.value);if(Sound.muted()&&+v.value>0){Sound.setMuted(false);updSnd()}})}}
 const updSnd=()=>{const b=$('.snd');if(!b)return;b.classList.toggle('off',Sound.muted());b.setAttribute('aria-label',Sound.muted()?'Ligar som':'Desligar som')};
 addEventListener('pointerdown',()=>Sound.unlock(),true);addEventListener('keydown',()=>Sound.unlock(),true);
 addEventListener('introstart',e=>{Sound.mood('off');Sound.introScore(e.detail)});addEventListener('introend',()=>Sound.stopScore(1.4));
