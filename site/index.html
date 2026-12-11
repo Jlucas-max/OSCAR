@@ -131,6 +131,12 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 @keyframes sealPop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1.9) rotate(40deg);opacity:0;filter:blur(6px)}}
 @keyframes flapOpen{0%{transform:rotateX(0);z-index:3}49%{z-index:3}50%{z-index:0}100%{transform:rotateX(180deg);z-index:0;filter:brightness(.6)}}
 @keyframes letterUp{0%{opacity:1;transform:translateY(0)}55%{opacity:1;transform:translateY(-78%)}100%{opacity:1;transform:translateY(-92%) scale(1.12);box-shadow:inset 0 0 0 1px #fff,0 0 70px 6px #f3d58aaa}}
+.pics{display:flex;justify-content:center;gap:clamp(12px,2.5vw,28px);margin:10px 0 4px}
+.pf{position:relative;width:clamp(120px,15vw,190px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#6b5226 0%,#2a2011 45%,#0d0a06 100%);box-shadow:0 0 0 2px #e9c98a,0 0 0 7px rgba(233,201,138,.14),0 18px 60px -10px rgba(233,201,138,.55);animation:pfIn 1.2s cubic-bezier(.2,.8,.2,1) both}
+.pf img{position:absolute;inset:7% 0 0;width:100%;height:118%;object-fit:cover;object-position:50% 0}
+.pics.tie .pf{width:clamp(100px,12vw,160px)}
+@keyframes pfIn{from{opacity:0;transform:translateY(26px) scale(.9);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.pf{animation:none}}
 .goes{font:italic 500 clamp(22px,3vw,30px) "Bodoni Moda",Georgia,serif;color:var(--ink);margin:6px 0 6px;text-shadow:0 1px 14px #000}
 .goes em{color:var(--gold)}
 .win{font:italic 700 clamp(54px,10.5vw,124px)/1 "Bodoni Moda",Georgia,serif;margin:0 0 10px;padding-bottom:.08em}
@@ -208,6 +214,7 @@ const reduce=false; // pedido do dono: animação sempre ligada, mesmo com as an
 const API='';
 const rpc=async(fn,args={})=>{const r=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});
  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j?.message||('http '+r.status));return j};
+const foto=n=>`fotos/${encodeURIComponent(norm(n).replace(/ /g,'-'))}.webp`;
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 let sess=null;const cred=()=>({p_nome:sess?.nome,p_senha:sess?.senha});
 let owner=false,visor=false,cfg=null,res=null,mine=false,view='load',ballot={},me=-1,vi=0,ci=-1,opened=false,busy=false;
@@ -334,7 +341,7 @@ let introOn=false;
 async function playIntro(){if(!cfg||introOn)return;introOn=true;
  try{if(!Sound.ready()&&!Sound.muted())await gate(); // o navegador só toca som depois de um clique
   const D=await d3;if(!D)return;try{sessionStorage.setItem('ddo-intro','1')}catch(e){}
-  const[t1,t2]=split(cfg.name);await D.intro({names:G(),t1,t2})}finally{introOn=false;Sound.mood(moodNow())}}
+  const[t1,t2]=split(cfg.name);await D.intro({names:G(),fotos:G().map(foto),t1,t2})}finally{introOn=false;Sound.mood(moodNow())}}
 const fin=m=>d3.then(D=>D?.finale(m));
 
 /* feixe de luz: shader próprio no estilo "Prism" */
@@ -444,7 +451,7 @@ function cer(){
  const head=`<p class="kick">${grand?'O grande prêmio da noite':`Categoria <b>${ci+1}</b> de ${CATS.length}${c.k==='d'?' · decidida pelos números':''}`}</p><h2 class="cat glow"><span class="metal">${esc(c.t)}</span></h2>`;
  if(!opened){setBeam(grand?.85:.7,grand?.35:.6);return show(`${head}<p class="q">${esc(c.q)}</p><button class="sealed${grand?' big':''}" data-a="env" aria-label="Abrir o envelope"><span class="letter">${TOOTH}<em>Implante de Ouro</em></span><span class="pocket"></span><span class="flap"></span><span class="mono">${TOOTH}</span><span class="lbl">${grand?'Abrir o último envelope':'Abrir envelope'}</span><small>clique ou aperte espaço</small></button>`,'Cerimônia')}
  setBeam(grand?.85:.66,grand?.6:1.3);
- show(`${head}${nm?`<p class="goes">E o <em>Implante de Ouro</em> vai para…${r.w.length>1?' empate!':''}</p><p class="win glow${r.w.length>1?' tie':''}" aria-label="${esc(nm)}">${r.w.map((i,n)=>`<span class="nm1">${letters(G()[i]??'?',n*8)}</span>`).join('<span class="amp">e</span>')}</p>`:'<p class="win glow"><i>Envelope vazio</i></p>'}${c.k==='d'||!r.w.length?`<p class="sub">${esc(r.sub)}</p>`:''}${c.k==='d'&&r.rows.length?`<div class="panel bars">${r.rows.map(x=>`<div class="bar${r.w.includes(x.i)?' top':''}"><span class="nm">${esc(G()[x.i])}</span><span class="tr"><i style="--w:${x.w.toFixed(1)}%"></i></span><span class="val">${esc(x.l)}</span></div>`).join('')}</div>`:''}<div class="row"><button class="ghost" data-a="prev">Voltar</button><button class="btn" data-a="next">${ci===CATS.length-1?'Encerrar a noite':'Próxima categoria'}</button></div>`,'Cerimônia')}
+ show(`${head}${nm?`<p class="goes">E o <em>Implante de Ouro</em> vai para…${r.w.length>1?' empate!':''}</p><div class="pics${r.w.length>1?' tie':''}">${r.w.map(i=>`<span class="pf"><img src="${esc(foto(G()[i]??''))}" alt="" onerror="this.parentNode.remove()"></span>`).join('')}</div><p class="win glow${r.w.length>1?' tie':''}" aria-label="${esc(nm)}">${r.w.map((i,n)=>`<span class="nm1">${letters(G()[i]??'?',n*8)}</span>`).join('<span class="amp">e</span>')}</p>`:'<p class="win glow"><i>Envelope vazio</i></p>'}${c.k==='d'||!r.w.length?`<p class="sub">${esc(r.sub)}</p>`:''}${c.k==='d'&&r.rows.length?`<div class="panel bars">${r.rows.map(x=>`<div class="bar${r.w.includes(x.i)?' top':''}"><span class="nm">${esc(G()[x.i])}</span><span class="tr"><i style="--w:${x.w.toFixed(1)}%"></i></span><span class="val">${esc(x.l)}</span></div>`).join('')}</div>`:''}<div class="row"><button class="ghost" data-a="prev">Voltar</button><button class="btn" data-a="next">${ci===CATS.length-1?'Encerrar a noite':'Próxima categoria'}</button></div>`,'Cerimônia')}
 
 function openEnv(){if(opened||busy)return;const e=$('.sealed');if(!e)return;busy=true;
  const grand=CATS[ci]?.id==='ano',D=grand?3.6:2.1; // rufar de tambor antes de abrir
@@ -562,13 +569,18 @@ const dust=new THREE.Points(dg,new THREE.PointsMaterial({size:.22,map:dot,transp
 /* cartões dos indicados (texto desenhado em canvas: nunca vira HTML) */
 const goldG=(x,y0,y1)=>{const g=x.createLinearGradient(0,y0,0,y1);[[0,'#fff7dc'],[.42,'#e9c98a'],[.55,'#9c7330'],[.75,'#f3d58a'],[1,'#b98a3e']].forEach(([o,c])=>g.addColorStop(o,c));return g};
 const edgeM=new THREE.MeshPhysicalMaterial({color:0xe2b65c,metalness:1,roughness:.2,clearcoat:.4}),backM=new THREE.MeshStandardMaterial({color:0x0a0908,roughness:.4});
-function card(name,i){const W=1600,H=900,c=document.createElement('canvas');c.width=W*1.6;c.height=H*1.6;const x=c.getContext('2d'),num=String(i+1).padStart(2,'0'),nm=String(name);x.scale(1.6,1.6); // desenha em 1600x900 e grava em 2560x1440
+function card(name,i,img){const W=1600,H=900,c=document.createElement('canvas');c.width=W*1.6;c.height=H*1.6;const x=c.getContext('2d'),num=String(i+1).padStart(2,'0'),nm=String(name);x.scale(1.6,1.6); // desenha em 1600x900 e grava em 2560x1440
  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1d170e');g.addColorStop(.55,'#0b0907');g.addColorStop(1,'#050403');x.fillStyle=g;x.fillRect(0,0,W,H);
  g=x.createRadialGradient(W*.76,H*.55,0,W*.76,H*.55,H*.75);g.addColorStop(0,'rgba(233,201,138,.22)');g.addColorStop(1,'rgba(233,201,138,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
  x.save();x.globalCompositeOperation='lighter';g=x.createLinearGradient(W*.1,0,W*.5,H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,245,220,.06)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
  const gold=(y0,y1)=>{const k=x.createLinearGradient(0,y0,0,y1);[[0,'#fff8e4'],[.35,'#f3d896'],[.6,'#d4aa5a'],[1,'#f7e2ad']].forEach(([o,cc])=>k.addColorStop(o,cc));return k};
  x.strokeStyle=gold(0,H);x.lineWidth=3;x.strokeRect(36,36,W-72,H-72);x.globalAlpha=.4;x.lineWidth=1.5;x.strokeRect(52,52,W-104,H-104);x.globalAlpha=1;
  x.font='italic 700 660px "Bodoni Moda", Georgia, serif';x.textAlign='right';x.shadowColor='rgba(233,201,138,.45)';x.shadowBlur=60;x.fillStyle=gold(250,760);x.fillText(num,W-110,H-150);x.shadowBlur=0;
+ if(img){x.save();x.beginPath();x.rect(38,38,W-76,H-76);x.clip();const ph=H-40,pw=ph*img.width/img.height,px=W-pw-70,py=H-38-ph;
+  g=x.createRadialGradient(px+pw/2,py+ph*.42,0,px+pw/2,py+ph*.42,ph*.62);g.addColorStop(0,'rgba(233,201,138,.38)');g.addColorStop(1,'rgba(233,201,138,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.shadowColor='rgba(243,216,150,.55)';x.shadowBlur=34;x.drawImage(img,px,py,pw,ph);x.shadowBlur=0;
+  g=x.createLinearGradient(0,H-230,0,H-38);g.addColorStop(0,'rgba(8,6,4,0)');g.addColorStop(1,'rgba(8,6,4,.92)');x.fillStyle=g;x.fillRect(px-40,H-230,pw+80,192);x.restore();
+  x.strokeStyle=gold(0,H);x.lineWidth=3;x.strokeRect(36,36,W-72,H-72)}
  x.textAlign='left';x.fillStyle='#e2c88f';x.font='italic 500 54px "Bodoni Moda", Georgia, serif';x.fillText('Indicado',130,330);
  let fs=150;do{x.font=`800 ${fs}px "Inter Tight", system-ui, sans-serif`;fs-=6}while(x.measureText(nm).width>720&&fs>56);fs+=6;
  g=x.createLinearGradient(0,360,0,360+fs);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#f1ece3');g.addColorStop(1,'#cfc7b9');x.fillStyle=g;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=24;x.fillText(nm,124,350+fs);x.shadowBlur=0;
@@ -622,7 +634,10 @@ async function intro(opts){if(mode==='intro')return;o=opts||{};document.body.cla
  await Promise.all([document.fonts.load('italic 700 100px "Bodoni Moda"'),document.fonts.load('800 100px "Inter Tight"')]).catch(()=>{});
  if(!document.body.classList.contains('intro'))return; // pulou enquanto carregava
  cards.forEach(c=>{scene.remove(c);const f=c.material[4];f.map.dispose();f.dispose();c.geometry.dispose()});
- const names=(o.names||[]).slice(0,12);cards=names.map(card);size();
+ const names=(o.names||[]).slice(0,12);
+ const imgs=await Promise.all(names.map((_,i)=>new Promise(r=>{const u=o.fotos?.[i];if(!u)return r(null);const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u;setTimeout(()=>r(null),6000)})));
+ if(!document.body.classList.contains('intro'))return;
+ cards=names.map((n,i)=>card(n,i,imgs[i]));size();
  const f=F(),d=Math.max(8,7.6/(2*Math.tan(19*Math.PI/180)*cam.aspect));
  W=[{p:V(0,.2,10*f),l:V(0,.3,0)}];
  cards.forEach((c,i)=>{const cx=i%2?4.6:-4.6,cz=-24-i*17;c.position.set(cx,0,cz);c.rotation.y=cx>0?-.3:.3;scene.add(c);W.push({p:V(cx*.55,.25,cz+d),l:V(cx*.92,0,cz)})});
