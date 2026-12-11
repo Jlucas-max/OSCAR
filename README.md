@@ -24,6 +24,7 @@ ADMIN_SENHA='senha-do-admin' python3 servidor.py --porta 8080 --dados /caminho/v
 
 - Login: primeiro nome (maiúscula, acento e espaços extras não importam) + senha. Votantes: Igor, Jota, Arthur, Rafael, Leonardo, João, Luiz, Jhonatan, CasaGrandi, Matheus J, Samanta, Joice, Letícia, Beatriz, Jéssica. Senha de todos: `12345678`.
 - Cada pessoa vota uma vez; não dá pra mudar depois.
+- Conta `voto` (senha `12345678`): não vota; só vê a tabela de quem votou em quem, e só depois que a cerimônia começa.
 - Gestor que também é votante não vota em si mesmo (o servidor descarta).
 - Votação fecha na sexta, 11/12 às 17:30 (Brasília), ou quando o admin começa a cerimônia.
 - Os votos só aparecem na cerimônia; a contagem é feita no servidor.
@@ -41,6 +42,7 @@ ADMIN_SENHA='senha-do-admin' python3 servidor.py --porta 8080 --dados /caminho/v
 | `admin_config` | `{p_nome, p_senha, p_config}` | `{ok}` |
 | `admin_publicar` | `{p_nome, p_senha}` | `{t: {categoria: [votos por gestor]}, n, at}` |
 | `admin_reabrir` | `{p_nome, p_senha, p_apagar}` | `{ok}` (`p_apagar: true` zera os votos) |
+| `votos_detalhe` | `{p_nome, p_senha}` (conta `voto`) | `{votos: [{nome, b}]}` · erros `so_visor`, `ainda_nao` |
 | `admin_votos` | `{p_nome, p_senha}` | `{votaram: [...], faltam: [...]}` |
 
 Erros de login: `login_invalido` (401), `so_admin` (403), `muitas_tentativas` (429).

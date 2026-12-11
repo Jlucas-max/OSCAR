@@ -210,7 +210,7 @@ const rpc=async(fn,args={})=>{const r=await fetch(API+'/rest/v1/rpc/'+fn,{method
  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j?.message||('http '+r.status));return j};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 let sess=null;const cred=()=>({p_nome:sess?.nome,p_senha:sess?.senha});
-let owner=false,cfg=null,res=null,mine=false,view='load',ballot={},me=-1,vi=0,ci=-1,opened=false,busy=false;
+let owner=false,visor=false,cfg=null,res=null,mine=false,view='load',ballot={},me=-1,vi=0,ci=-1,opened=false,busy=false;
 const G=()=>Array.isArray(cfg?.gestores)?cfg.gestores:[];
 const live=()=>!!cfg&&Number.isFinite(cfg.at)&&Date.now()<cfg.at&&!res;
 let tok=0;
@@ -366,16 +366,16 @@ const setBeam=(o,k,a=-.72)=>Object.assign(tgt,{o,k,a});
 
 function render(){const c=view==='cer'&&ci>=0&&ci<CATS.length?CATS[ci]:null;
  document.body.classList.toggle('grand',c?.id==='ano');fin(c?.id==='ano'?(opened?'reveal':'on'):'off');
- ({home,login,ballot:vote,review,thanks,admin,confirm,cer})[view]?.();if(!busy)Sound.mood(moodNow())}
+ ({home,login,votos,ballot:vote,review,thanks,admin,confirm,cer})[view]?.();if(!busy)Sound.mood(moodNow())}
 
 function home(){setBeam(.28,1);
  const acc=sess?`<span class="note">Entrou como <b>${esc(sess.nome)}</b></span><button class="ghost" data-a="sair">Sair</button>`:'<button class="ghost" data-a="login">Entrar</button>';
  if(!cfg)return show(TITLE()+(owner?`<p class="q">Antes de abrir a votação, confira os gestores e os números em Ajustes e clique em Salvar.</p><button class="btn" data-a="admin">Configurar a premiação</button>`:`<p class="q">A premiação ainda está sendo preparada. Volte daqui a pouco.</p>`)+`<div class="own">${acc}</div>`);
  let body;
  if(res)body=`<p class="q">Os envelopes já foram abertos.</p><button class="btn" data-a="cer">Assistir à cerimônia</button>`;
- else if(live())body=`<div class="count" id="cd" role="timer" aria-label="Tempo até a revelação">${['dias','horas','min','seg'].map(l=>`<div><b>00</b><span>${l}</span></div>`).join('')}</div>${mine?'<p class="q">Seu voto já está guardado. Agora é esperar a cerimônia.</p>':owner?'':`<button class="btn" data-a="vote">Votar agora</button><p class="note">${VOTE.length} categorias, um voto em cada. Cada pessoa vota uma vez só, e ninguém vê os votos antes da cerimônia.</p>`}`;
+ else if(live())body=`<div class="count" id="cd" role="timer" aria-label="Tempo até a revelação">${['dias','horas','min','seg'].map(l=>`<div><b>00</b><span>${l}</span></div>`).join('')}</div>${visor?'':mine?'<p class="q">Seu voto já está guardado. Agora é esperar a cerimônia.</p>':owner?'':`<button class="btn" data-a="vote">Votar agora</button><p class="note">${VOTE.length} categorias, um voto em cada. Cada pessoa vota uma vez só, e ninguém vê os votos antes da cerimônia.</p>`}`;
  else body=`<p class="q">A votação fechou. Os envelopes vão ser abertos já já.</p>`;
- const own=owner?`<div class="own"><button class="ghost" data-a="intro">Ver abertura</button><button class="ghost" data-a="admin">Ajustes</button><button class="ghost" data-a="start">Começar cerimônia</button>${res?'<button class="ghost" data-a="reopen">Reabrir votação</button>':''}<span id="nv"></span></div><div class="own">${acc}</div><p id="msg2" class="note" role="status"></p>`:`<div class="own">${acc}<button class="ghost" data-a="intro">Ver abertura</button></div>`;
+ const own=visor?`<div class="own"><button class="btn" data-a="votos">Ver quem votou em quem</button>${acc}</div>`:owner?`<div class="own"><button class="ghost" data-a="intro">Ver abertura</button><button class="ghost" data-a="admin">Ajustes</button><button class="ghost" data-a="start">Começar cerimônia</button>${res?'<button class="ghost" data-a="reopen">Reabrir votação</button>':''}<span id="nv"></span></div><div class="own">${acc}</div><p id="msg2" class="note" role="status"></p>`:`<div class="own">${acc}<button class="ghost" data-a="intro">Ver abertura</button></div>`;
  show(`<p class="kick">A premiação dos gestores de tráfego</p>${TITLE(cfg.name)}${Number.isFinite(cfg.at)?`<p class="date">${esc(fmtDate(cfg.at))}</p>`:''}${body}${own}`,'',()=>{tick(true);
  if(owner)rpc('admin_votos',cred()).then(r=>{const el=$('#nv'),k=r.votaram.length;if(el)el.textContent=k+(k===1?' voto recebido':' votos recebidos')}).catch(()=>{})});
 }
@@ -385,11 +385,16 @@ function tick(first){const el=$('#cd');if(!el||el.closest('.out'))return;const d
 setInterval(()=>{if(view==='home')tick()},1000);
 
 function login(){setBeam(.72,.75);show(`<p class="kick">Antes de votar</p><h2 class="chrome">Quem é <em class="metal">você?</em></h2><form id="lf" class="panel login" novalidate><label>Seu primeiro nome<input name="nome" autocomplete="username" autocapitalize="words" spellcheck="false"></label><label>Senha<input name="senha" type="password" autocomplete="current-password"></label><div class="row"><button type="button" class="ghost" data-a="home">Voltar</button><button class="btn">Entrar</button></div><p id="msg" role="status"></p></form>`,'Entrar',()=>$('#lf input')?.focus())}
+/* conta "voto": só consulta quem votou em quem, liberado depois que a cerimônia começa */
+function votos(){setBeam(.6,.8);show(`<p class="kick">Só pra conferência</p><h2 class="chrome">Quem votou em <em class="metal">quem</em></h2><div id="vt" class="panel scroll"><p class="note">Carregando…</p></div><div class="row"><button class="ghost" data-a="home">Voltar</button></div>`,'Votos',async()=>{const el=$('#vt');
+ try{const r=await rpc('votos_detalhe',cred());if(!el.isConnected)return;
+  el.innerHTML=r.votos.length?`<table><thead><tr><th>Quem votou</th>${VOTE.map(c=>`<th>${esc(c.t)}</th>`).join('')}</tr></thead><tbody>${r.votos.map(v=>`<tr><td>${esc(v.nome)}</td>${VOTE.map(c=>`<td>${esc(G()[v.b?.[c.id]]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="note">Ninguém votou.</p>'}
+ catch(e){el.innerHTML=`<p class="note">${/ainda_nao/.test(e.message)?'Os votos aparecem aqui depois que a cerimônia começar.':'Não deu pra carregar. Tente de novo.'}</p>`}})}
 async function entrar(f){const msg=$('#msg'),nome=f.elements.nome.value.trim(),senha=f.elements.senha.value;
  if(!nome||!senha){msg.textContent='Preencha o nome e a senha.';return}
  msg.textContent='Entrando…';
- try{const r=await rpc('entrar',{p_nome:nome,p_senha:senha});sess={nome:r.nome,senha};owner=!!r.admin;mine=!!r.votou;try{localStorage.setItem('ido-sess',JSON.stringify(sess))}catch(e){}
-  if(!owner&&!mine&&live())act('vote');else{view='home';render()}}
+ try{const r=await rpc('entrar',{p_nome:nome,p_senha:senha});sess={nome:r.nome,senha};owner=!!r.admin;visor=!!r.visor;mine=!!r.votou;try{localStorage.setItem('ido-sess',JSON.stringify(sess))}catch(e){}
+  if(visor){view='votos';render()}else if(!owner&&!mine&&live())act('vote');else{view='home';render()}}
  catch(e){msg.textContent=/login_invalido/.test(e.message)?'Nome ou senha não conferem.':/muitas_tentativas/.test(e.message)?'Muitas tentativas erradas. Espere uns minutos.':'Não deu pra entrar. Confira a internet e tente de novo.'}}
 
 function vote(){const c=VOTE[vi];setBeam(.72-vi*.02,.75);
@@ -457,10 +462,11 @@ async function act(a,v){
  if(a==='home'){view='home';render()}
  else if(a==='admin'){view='admin';render()}
  else if(a==='intro')playIntro();
- else if(a==='vote'){if(!sess){view='login';return render()}if(owner||mine||!live()){view='home';return render()}
+ else if(a==='vote'){if(!sess){view='login';return render()}if(owner||visor||mine||!live()){view='home';return render()}
   me=G().findIndex(g=>norm(g)===norm(sess.nome));ballot={};vi=0;view='ballot';render()}
  else if(a==='login'){view='login';render()}
- else if(a==='sair'){sess=null;owner=false;mine=false;try{localStorage.removeItem('ido-sess')}catch(e){}view='home';render()}
+ else if(a==='votos'){view='votos';render()}
+ else if(a==='sair'){sess=null;owner=false;visor=false;mine=false;try{localStorage.removeItem('ido-sess')}catch(e){}view='home';render()}
  else if(a==='pick'){if(busy)return;busy=true;Sound.sfx('tick');setTimeout(()=>busy=false,320);const c=VOTE[vi];ballot[c.id]=+v;stage.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.v===v));setTimeout(()=>act('fwd'),300)}
  else if(a==='fwd'){if(view!=='ballot')return;if(vi<VOTE.length-1)vi++;else view='review';render()}
  else if(a==='back'){if(view==='review'){view='ballot';vi=VOTE.length-1}else if(vi>0)vi--;else view='home';render()}
@@ -501,7 +507,7 @@ addEventListener('keydown',e=>{if(view!=='cer'||introOn||e.target.closest('input
 
 (async()=>{
  const fail=setTimeout(()=>{if(view==='load')show(`<h2 class="chrome">Ainda <em class="metal">carregando…</em></h2><p class="q">Não deu pra falar com o servidor. Confira a conexão.</p>`)},10000);
- try{const s=JSON.parse(localStorage.getItem('ido-sess')||'null');if(s?.nome&&s?.senha){const r=await rpc('entrar',{p_nome:s.nome,p_senha:s.senha});sess={nome:r.nome,senha:s.senha};owner=!!r.admin;mine=!!r.votou}}
+ try{const s=JSON.parse(localStorage.getItem('ido-sess')||'null');if(s?.nome&&s?.senha){const r=await rpc('entrar',{p_nome:s.nome,p_senha:s.senha});sess={nome:r.nome,senha:s.senha};owner=!!r.admin;visor=!!r.visor;mine=!!r.votou}}
  catch(e){if(/login_invalido/.test(e.message))try{localStorage.removeItem('ido-sess')}catch(_){}}
  let first=true,lastK='';
  const pull=async()=>{try{const s=await rpc('estado_publico');clearTimeout(fail);const k=JSON.stringify(s);if(k===lastK)return;lastK=k;

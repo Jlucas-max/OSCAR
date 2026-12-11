@@ -15,6 +15,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 ELEITORES = ['Igor', 'Jota', 'Arthur', 'Rafael', 'Leonardo', 'João', 'Luiz', 'Jhonatan',
              'CasaGrandi', 'Matheus J', 'Samanta', 'Joice', 'Letícia', 'Beatriz', 'Jéssica']
 SENHA_PADRAO = '12345678'
+VISOR = 'voto'  # conta que só consulta quem votou em quem, depois que a cerimônia começa
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
 
 
@@ -54,6 +55,7 @@ class Banco:
           insert or ignore into estado(id) values(1);''')
         for n in ELEITORES:
             self.c.execute('insert or ignore into eleitores(chave,nome,senha) values(?,?,?)', (norm(n), n, hash_senha(SENHA_PADRAO)))
+        self.c.execute('insert or ignore into eleitores(chave,nome,senha) values(?,?,?)', (VISOR, VISOR, hash_senha(SENHA_PADRAO)))
         if senha_admin:
             self.c.execute('insert into eleitores(chave,nome,senha,admin) values(?,?,?,1) '
                            'on conflict(chave) do update set senha=excluded.senha, admin=1',
@@ -84,11 +86,11 @@ class Banco:
     def entrar(self, a, ip):
         e = self.auth(a, ip)
         votou = self.c.execute('select 1 from votos where chave=?', (e['chave'],)).fetchone() is not None
-        return {'nome': e['nome'], 'admin': e['admin'], 'votou': votou}
+        return {'nome': e['nome'], 'admin': e['admin'], 'votou': votou, 'visor': e['chave'] == VISOR}
 
     def votar(self, a, ip):
         e = self.auth(a, ip)
-        if e['admin']:
+        if e['admin'] or e['chave'] == VISOR:
             raise Erro('admin_nao_vota')
         cfg, res = self._estado()
         if not cfg or res or int(cfg.get('at') or 0) <= agora_ms():
@@ -136,10 +138,19 @@ class Banco:
     def admin_votos(self, a, ip):
         self.auth(a, ip, True)
         rows = self.c.execute('select e.nome, v.chave is not null from eleitores e left join votos v using(chave) '
-                              'where e.admin=0 order by e.nome').fetchall()
+                              'where e.admin=0 and e.chave<>? order by e.nome', (VISOR,)).fetchall()
         return {'votaram': [n for n, v in rows if v], 'faltam': [n for n, v in rows if not v]}
 
-    FUNCOES = ('estado_publico', 'entrar', 'votar', 'admin_config', 'admin_publicar', 'admin_reabrir', 'admin_votos')
+    def votos_detalhe(self, a, ip):
+        e = self.auth(a, ip)
+        if e['chave'] != VISOR:
+            raise Erro('so_visor', 403)
+        if self._estado()[1] is None:
+            raise Erro('ainda_nao', 403)  # só depois que a cerimônia começa
+        rows = self.c.execute('select e.nome, v.b from votos v join eleitores e using(chave) order by e.nome').fetchall()
+        return {'votos': [{'nome': n, 'b': json.loads(b)} for n, b in rows]}
+
+    FUNCOES = ('votos_detalhe', 'estado_publico', 'entrar', 'votar', 'admin_config', 'admin_publicar', 'admin_reabrir', 'admin_votos')
 
     def chamar(self, fn, args, ip):
         with self.lock:  # uma operação por vez: o SQLite e a regra de 1 voto ficam simples

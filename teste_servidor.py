@@ -16,7 +16,7 @@ ADM = dict(p_nome='Admin', p_senha='adm-teste')
 G = ['Leonardo', 'Igor', 'Rafael', 'Jota', 'Luiz', 'Arthur']
 assert rpc('estado_publico') == (200, {'config': None, 'resultado': None})
 assert rpc('entrar', p_nome='jota', p_senha='errada')[1]['message'] == 'login_invalido'
-assert rpc('entrar', p_nome='  JOAO ', p_senha='12345678')[1] == {'nome': 'João', 'admin': False, 'votou': False}
+assert rpc('entrar', p_nome='  JOAO ', p_senha='12345678')[1] == {'nome': 'João', 'admin': False, 'votou': False, 'visor': False}
 assert rpc('admin_config', p_nome='Jota', p_senha='12345678', p_config={})[1]['message'] == 'so_admin'
 assert rpc('votar', p_nome='Jota', p_senha='12345678', p_b={})[1]['message'] == 'votacao_fechada'  # sem config
 cfg = {'name': 'Implante de Ouro', 'at': int(time.time() * 1000) + 864e5, 'gestores': G, 'data': {}}
@@ -28,7 +28,15 @@ assert rpc('votar', p_nome='Letícia', p_senha='12345678', p_b={'ano': 3, 'firme
 assert rpc('votar', **ADM, p_b={'ano': 1})[1]['message'] == 'admin_nao_vota'
 assert rpc('entrar', p_nome='jota', p_senha='12345678')[1]['votou'] is True
 v = rpc('admin_votos', **ADM)[1]; assert v['votaram'] == ['Jota', 'Letícia'] and len(v['faltam']) == 13, v
+V = dict(p_nome='Voto', p_senha='12345678')
+assert rpc('entrar', **V)[1]['visor'] is True and rpc('entrar', p_nome='jota', p_senha='12345678')[1]['visor'] is False
+assert rpc('votar', **V, p_b={'ano': 1})[1]['message'] == 'admin_nao_vota'
+assert rpc('votos_detalhe', **V)[1]['message'] == 'ainda_nao'  # antes da cerimônia ninguém vê
+assert rpc('votos_detalhe', **ADM)[1]['message'] == 'so_visor'
+assert rpc('votos_detalhe', p_nome='jota', p_senha='12345678')[1]['message'] == 'so_visor'
 res = rpc('admin_publicar', **ADM)[1]
+d = rpc('votos_detalhe', **V)[1]['votos']
+assert d == [{'nome': 'Jota', 'b': {'firme': 1}}, {'nome': 'Letícia', 'b': {'ano': 3, 'firme': 1}}], d
 assert res['n'] == 2 and res['t'] == {'firme': [0, 2, 0, 0, 0, 0], 'ano': [0, 0, 0, 1, 0, 0]}, res
 assert rpc('votar', p_nome='Igor', p_senha='12345678', p_b={'ano': 0})[1]['message'] == 'votacao_fechada'  # já publicado
 assert rpc('estado_publico')[1]['resultado']['n'] == 2
