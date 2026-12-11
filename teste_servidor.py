@@ -35,6 +35,7 @@ assert rpc('estado_publico')[1]['resultado']['n'] == 2
 assert rpc('admin_reabrir', **ADM, p_apagar=True)[0] == 200
 assert rpc('estado_publico')[1]['resultado'] is None and rpc('admin_votos', **ADM)[1]['votaram'] == []
 assert rpc('nao_existe')[0] == 404
+with urllib.request.urlopen(f'http://127.0.0.1:{porta}/') as x: assert x.headers['Cache-Control'] == 'no-cache'
 with urllib.request.urlopen(f'http://127.0.0.1:{porta}/implante.glb') as x: assert x.headers['Content-Type'] == 'model/gltf-binary'
 for _ in range(20): rpc('entrar', p_nome='igor', p_senha='x')
 assert rpc('entrar', p_nome='igor', p_senha='12345678')[1]['message'] == 'muitas_tentativas'

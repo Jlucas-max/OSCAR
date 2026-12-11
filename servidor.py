@@ -164,6 +164,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header('X-Content-Type-Options', 'nosniff')
+        if self.command in ('GET', 'HEAD') and self.path.split('?')[0].endswith(('/', '.html')):
+            self.send_header('Cache-Control', 'no-cache')  # página sempre confere se mudou: atualização aparece no F5
         super().end_headers()
 
     def list_directory(self, path):  # sem listagem de pastas
