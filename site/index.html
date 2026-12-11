@@ -40,6 +40,9 @@ body.intro #skip{display:inline-flex;align-items:center}
 .brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;letter-spacing:-.01em;background:none;border:0;padding:8px 0;min-height:44px;font-size:14px}.brand:hover{color:var(--gold)}
 .brand img{width:auto;height:28px}
 .login{max-width:440px;margin:0 auto;text-align:start}
+/* aviso do modo braile */
+.toast{position:fixed;left:50%;bottom:6vh;z-index:13;transform:translateX(-50%);padding:12px 22px;border-radius:999px;background:rgba(20,16,10,.92);border:1px solid #e9c98a66;color:var(--gold);font-weight:600;animation:capIn .5s both,fadeOut .5s 2.1s forwards}
+@keyframes fadeOut{to{opacity:0}}
 #gate{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 38%,#1c150b,#050505 68%);transition:opacity .6s}
 #gate.out{opacity:0;pointer-events:none}
 .hr{display:flex;align-items:center;gap:14px}
@@ -209,7 +212,7 @@ const live=()=>!!cfg&&Number.isFinite(cfg.at)&&Date.now()<cfg.at&&!res;
 let tok=0;
 const show=(h,c='',after)=>{const t=++tok,old=viewEl.firstElementChild;if(old&&!old.classList.contains('out')&&!introOn)Sound.sfx('swish');
  const put=()=>{if(t!==tok)return;viewEl.innerHTML='<div class="scene">'+h+'</div>';stage.scrollTop=0;crumb.textContent=c;
-  const sc=viewEl.firstElementChild;[...sc.children].forEach((el,i)=>{el.style.setProperty('--i',i);if(el.matches('.picks,.count'))[...el.children].forEach((k,j)=>k.style.setProperty('--i',i+j*.6))});after?.()};
+  const sc=viewEl.firstElementChild;[...sc.children].forEach((el,i)=>{el.style.setProperty('--i',i);if(el.matches('.picks,.count'))[...el.children].forEach((k,j)=>k.style.setProperty('--i',i+j*.6))});after?.();if(braile)brailar(stage)};
  if(old&&!old.classList.contains('out')){old.classList.add('out');setTimeout(put,280)}else put()};
 const fmtDate=ms=>new Date(ms).toLocaleString('pt-BR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const fmtVal=(c,v)=>c.u==='R$'?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):c.u==='%'?v.toLocaleString('pt-BR')+'%':v.toLocaleString('pt-BR')+' '+c.u;
@@ -374,7 +377,7 @@ function home(){setBeam(.28,1);
 }
 function tick(first){const el=$('#cd');if(!el||el.closest('.out'))return;const d=cfg.at-Date.now();if(d<=0){render();return}
  const s=Math.floor(d/1e3),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
- el.querySelectorAll('b').forEach((b,i)=>{const t=pad(v[i]);if(b.textContent===t)return;b.textContent=t;if(first)return;b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')})}
+ el.querySelectorAll('b').forEach((b,i)=>{const t=pad(v[i]);if(b.dataset.v===t)return;b.dataset.v=t;b.textContent=t;if(braile)brailar(b);if(first)return;b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')})}
 setInterval(()=>{if(view==='home')tick()},1000);
 
 function login(){setBeam(.72,.75);show(`<p class="kick">Antes de votar</p><h2 class="chrome">Quem é <em class="metal">você?</em></h2><form id="lf" class="panel login" novalidate><label>Seu primeiro nome<input name="nome" autocomplete="username" autocapitalize="words" spellcheck="false"></label><label>Senha<input name="senha" type="password" autocomplete="current-password"></label><div class="row"><button type="button" class="ghost" data-a="home">Voltar</button><button class="btn">Entrar</button></div><p id="msg" role="status"></p></form>`,'Entrar',()=>$('#lf input')?.focus())}
@@ -478,6 +481,16 @@ async function act(a,v){
 stage.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
 updSnd();
 stage.addEventListener('submit',e=>{e.preventDefault();e.target.id==='lf'?entrar(e.target):save(e.target)});
+/* modo braile (segredo): ↑ ↑ ↓ ↓ ← → ← → A B fora da cerimônia liga e desliga */
+const BR=Object.fromEntries([...'abcdefghijklmnopqrstuvwxyzáéíóúàâêôãõçü'].map((c,i)=>[c,'⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠧⠺⠭⠽⠵⠷⠿⠌⠬⠾⠫⠡⠣⠹⠜⠪⠯⠳'[i]]));
+const toBr=t=>{let o='',num=false;for(const ch of t){if(/\d/.test(ch)){o+=(num?'':'⠼')+BR['jabcdefghi'[ch]];num=true;continue}num=false;const l=ch.toLowerCase(),b=BR[l];o+=b?(ch!==l?'⠨':'')+b:ch}return o};
+let braile=false,kp=0;const orig=new Map();
+function brailar(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());){if(!n.nodeValue.trim()||orig.has(n))continue;orig.set(n,n.nodeValue);n.nodeValue=toBr(n.nodeValue)}}
+const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','a','b'];
+addEventListener('keydown',e=>{if(view==='cer'||introOn||e.target.closest?.('input'))return;
+ const k=e.key.length===1?e.key.toLowerCase():e.key;kp=k===KONAMI[kp]?kp+1:k===KONAMI[0]?1:0;if(kp<KONAMI.length)return;kp=0;
+ braile=!braile;if(braile)brailar(stage);else{for(const[n,t]of orig)n.nodeValue=t;orig.clear()}
+ Sound.sfx('tick');const d=document.createElement('div');d.className='toast';d.textContent=braile?'⠃⠗⠁⠊⠇⠑  Modo braile ativado':'Modo braile desligado';document.body.append(d);setTimeout(()=>d.remove(),2600)});
 addEventListener('keydown',e=>{if(view!=='cer'||introOn||e.target.closest('input'))return;
  if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();if(ci>=0&&ci<CATS.length&&!opened)openEnv();else if(!busy)act('next')}
  else if(e.key==='ArrowLeft')act('prev')});
