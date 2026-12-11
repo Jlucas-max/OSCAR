@@ -134,6 +134,10 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .goes{font:italic 500 clamp(22px,3vw,30px) "Bodoni Moda",Georgia,serif;color:var(--ink);margin:6px 0 6px;text-shadow:0 1px 14px #000}
 .goes em{color:var(--gold)}
 .win{font:italic 700 clamp(54px,10.5vw,124px)/1 "Bodoni Moda",Georgia,serif;margin:0 0 10px;padding-bottom:.08em}
+.win .wd{display:inline-block;white-space:nowrap}
+.win .nm1{display:block}
+.win.tie{font-size:clamp(40px,7.2vw,92px);line-height:1.02}
+.win .amp{display:block;margin:.12em 0 .18em;font:italic 500 .34em/1 "Bodoni Moda",Georgia,serif;color:var(--gold);letter-spacing:.04em}
 .win i{display:inline-block;font-style:inherit;white-space:pre;padding:0 .12em .08em;margin:0 -.12em; /* folga pro itálico não cortar */animation:shine 6s linear infinite,ltr 1.1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ltr{from{opacity:0;transform:translateY(.35em) scale(1.2);filter:blur(14px)}}
 .sub{font-size:15px;color:var(--mute);margin:0}
@@ -218,7 +222,7 @@ const fmtDate=ms=>new Date(ms).toLocaleString('pt-BR',{weekday:'long',day:'numer
 const fmtVal=(c,v)=>c.u==='R$'?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):c.u==='%'?v.toLocaleString('pt-BR')+'%':v.toLocaleString('pt-BR')+' '+c.u;
 const pad=n=>String(n).padStart(2,'0');
 const toLocalInput=ms=>{if(!Number.isFinite(ms))return'';const d=new Date(ms);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
-const letters=s=>[...s].map((ch,i)=>`<i style="animation-delay:0s,${(i*55).toFixed(0)}ms">${esc(ch)}</i>`).join('');
+const letters=(s,k=0)=>s.split(' ').map(w=>`<span class="wd">${[...w].map(ch=>`<i style="animation-delay:0s,${k++*55}ms">${esc(ch)}</i>`).join('')}</span>`).join(' ');
 
 /* som: tudo sintetizado com Web Audio (o site não pode baixar áudio de fora) */
 const Sound=(()=>{let C=null,M,rev,NB,sfxB,moodB=null,scoreB=null,mood='off',nextBar=0,bar=0,muted=false;
@@ -435,7 +439,7 @@ function cer(){
  const head=`<p class="kick">${grand?'O grande prêmio da noite':`Categoria <b>${ci+1}</b> de ${CATS.length}${c.k==='d'?' · decidida pelos números':''}`}</p><h2 class="cat glow"><span class="metal">${esc(c.t)}</span></h2>`;
  if(!opened){setBeam(grand?.85:.7,grand?.35:.6);return show(`${head}<p class="q">${esc(c.q)}</p><button class="sealed${grand?' big':''}" data-a="env" aria-label="Abrir o envelope"><span class="letter">${TOOTH}<em>Implante de Ouro</em></span><span class="pocket"></span><span class="flap"></span><span class="mono">${TOOTH}</span><span class="lbl">${grand?'Abrir o último envelope':'Abrir envelope'}</span><small>clique ou aperte espaço</small></button>`,'Cerimônia')}
  setBeam(grand?.85:.66,grand?.6:1.3);
- show(`${head}${nm?`<p class="goes">E o <em>Implante de Ouro</em> vai para…${r.w.length>1?' empate!':''}</p><p class="win glow" aria-label="${esc(nm)}">${letters(nm)}</p>`:'<p class="win glow"><i>Envelope vazio</i></p>'}${c.k==='d'||!r.w.length?`<p class="sub">${esc(r.sub)}</p>`:''}${c.k==='d'&&r.rows.length?`<div class="panel bars">${r.rows.map(x=>`<div class="bar${r.w.includes(x.i)?' top':''}"><span class="nm">${esc(G()[x.i])}</span><span class="tr"><i style="--w:${x.w.toFixed(1)}%"></i></span><span class="val">${esc(x.l)}</span></div>`).join('')}</div>`:''}<div class="row"><button class="ghost" data-a="prev">Voltar</button><button class="btn" data-a="next">${ci===CATS.length-1?'Encerrar a noite':'Próxima categoria'}</button></div>`,'Cerimônia')}
+ show(`${head}${nm?`<p class="goes">E o <em>Implante de Ouro</em> vai para…${r.w.length>1?' empate!':''}</p><p class="win glow${r.w.length>1?' tie':''}" aria-label="${esc(nm)}">${r.w.map((i,n)=>`<span class="nm1">${letters(G()[i]??'?',n*8)}</span>`).join('<span class="amp">e</span>')}</p>`:'<p class="win glow"><i>Envelope vazio</i></p>'}${c.k==='d'||!r.w.length?`<p class="sub">${esc(r.sub)}</p>`:''}${c.k==='d'&&r.rows.length?`<div class="panel bars">${r.rows.map(x=>`<div class="bar${r.w.includes(x.i)?' top':''}"><span class="nm">${esc(G()[x.i])}</span><span class="tr"><i style="--w:${x.w.toFixed(1)}%"></i></span><span class="val">${esc(x.l)}</span></div>`).join('')}</div>`:''}<div class="row"><button class="ghost" data-a="prev">Voltar</button><button class="btn" data-a="next">${ci===CATS.length-1?'Encerrar a noite':'Próxima categoria'}</button></div>`,'Cerimônia')}
 
 function openEnv(){if(opened||busy)return;const e=$('.sealed');if(!e)return;busy=true;
  const grand=CATS[ci]?.id==='ano',D=grand?3.6:2.1; // rufar de tambor antes de abrir
